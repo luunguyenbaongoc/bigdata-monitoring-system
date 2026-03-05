@@ -12,6 +12,8 @@ services:
       - "2181:2181"
     networks:
       - bigdata-net
+    volumes:
+      - zookeeper_data:/bitnami/zookeeper
 
   # 2. Apache Kafka
   kafka:
@@ -30,6 +32,8 @@ services:
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
     networks:
       - bigdata-net
+    volumes:
+      - kafka_data:/bitnami/kafka
 
   # 3. Apache Spark Master
   spark-master:
@@ -87,6 +91,8 @@ services:
       - "9200:9200"
     networks:
       - bigdata-net
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
 
   # 6. Kibana
   kibana:
@@ -100,7 +106,15 @@ services:
       - "5601:5601"
     networks:
       - bigdata-net
+    volumes:
+      - kb_data:/usr/share/kibana/data
 
 networks:
   bigdata-net:
     driver: bridge
+
+volumes:
+  es_data:
+  kb_data:
+  kafka_data:
+  zookeeper_data:

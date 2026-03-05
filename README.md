@@ -37,6 +37,9 @@ python producer.py
 - Swagger UI: http://localhost:8000/docs
 - ReDoc: http://localhost:8000/redoc
 
+## Kibana UI
+- http://localhost:5601
+
 ## Run Big Data Pipeline (Kafka -> Spark -> Elasticsearch)
 
 ```bash
