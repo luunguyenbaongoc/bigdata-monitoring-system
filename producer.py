@@ -33,6 +33,12 @@ class LogEvent(BaseModel):
 ENDPOINTS = ["/home", "/api/news/latest", "/api/ocr/extract", "/admin/dashboard", "/login"]
 ACTIONS = ["view", "click", "upload_image", "read_article", "login_attempt"]
 STATUS_CODES = [200, 200, 200, 200, 201, 400, 401, 404, 500] # Tỉ lệ 200 nhiều hơn để mô phỏng bình thường
+MOCK_IPS = ["192.168.1.10", "10.0.0.5", "172.16.0.100", "45.33.22.11", "210.10.55.2"]
+USER_AGENTS = [
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/121.0.0.0",
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) Safari/605.1.15",
+    "python-requests/2.31.0" # Giả lập bot tấn công bằng script python
+]
 
 # 1. API nhận log đơn lẻ (Từ Frontend gọi về)
 @app.post("/track")
@@ -54,13 +60,19 @@ def generate_mock_logs(num_events: int, is_attack: bool = False):
             "endpoint": random.choice(ENDPOINTS),
             "action": random.choice(ACTIONS),
             "status_code": 500 if is_attack else random.choice(STATUS_CODES),
-            "response_time_ms": random.randint(10, 5000) if is_attack else random.randint(10, 300),
-            "timestamp": datetime.utcnow().isoformat()
+            "response_time_ms": random.randint(1000, 5000) if is_attack else random.randint(10, 300),
+            "timestamp": datetime.utcnow().isoformat(),
+            # --- CÁC TRƯỜNG MỚI THÊM ---
+            "ip_address": random.choice(MOCK_IPS),
+            "user_agent": random.choice(USER_AGENTS)
         }
+        
         producer.send(TOPIC_NAME, event)
+        
         # Nghỉ một chút giữa các log để giống real-time (bỏ qua nếu đang mô phỏng tấn công)
         if not is_attack:
-            time.sleep(random.uniform(0.1, 0.5)) 
+            time.sleep(random.uniform(0.1, 0.5))
+            
     producer.flush()
 
 # 2. API kích hoạt sinh log tự động (Dùng cho Demo)

@@ -43,26 +43,38 @@ python producer.py
 docker compose up -d
 ```
 
+Nếu vừa sửa `docker-compose.yml`, chạy lại:
+
+```bash
+docker compose up -d --force-recreate
+```
+
 Chạy FastAPI producer:
 
 ```bash
 uvicorn producer:app --reload
 ```
 
-Chép file code vào container spark:
+Chép file code spark_processor.py vào container spark:
 
 ```bash
 docker cp spark_processor.py spark-master:/opt/bitnami/spark/
 ```
 
-Submit Spark Streaming job (không dùng `-u root`):
+Submit Spark Streaming job spark_processor.py (không dùng `-u root`):
 
 ```bash
 docker exec -it spark-master spark-submit --conf "spark.jars.ivy=/tmp/.ivy2" --conf "spark.driver.extraJavaOptions=-Duser.name=spark" --conf "spark.executor.extraJavaOptions=-Duser.name=spark" --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.4.1,org.elasticsearch:elasticsearch-spark-30_2.12:8.10.2 /opt/bitnami/spark/spark_processor.py
 ```
 
-Nếu vừa sửa `docker-compose.yml`, chạy lại để áp dụng env mới cho Spark:
+Chép file code spark_alerting.py vào container spark:
 
 ```bash
-docker compose up -d --force-recreate
+docker cp spark_alerting.py spark-master:/opt/bitnami/spark/
+```
+
+Submit Spark Streaming job spark_alerting.py (không dùng `-u root`):
+
+```bash
+docker exec -it spark-master spark-submit --conf "spark.jars.ivy=/tmp/.ivy2" --conf "spark.driver.extraJavaOptions=-Duser.name=spark" --conf "spark.executor.extraJavaOptions=-Duser.name=spark" --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.4.1,org.elasticsearch:elasticsearch-spark-30_2.12:8.10.2 /opt/bitnami/spark/spark_alerting.py
 ```
